@@ -1,0 +1,44 @@
+{
+  "intents": [
+    {
+      "tag": "greeting",
+      "patterns": ["bonjour", "salut", "coucou", "hello", "bonsoir"],
+      "responses": ["Bonjour ! Je suis votre assistant santé maternelle et infantile. Comment puis-je vous aider aujourd'hui ?"]
+    },
+    {
+      "tag": "vaccination_calendrier",
+      "patterns": ["vaccin", "vaccination", "calendrier vaccinal", "quand vacciner"],
+      "responses": ["Voici le calendrier vaccinal de base :\n• Naissance : BCG, Hépatite B\n• 2 mois : Pentavalent (DTCoqPolioHib) + Pneumocoque\n• 4 mois : Rappel Pentavalent + Pneumocoque\n• 9 mois : Rougeole\n• 12 mois : ROR (Rougeole-Oreillons-Rubéole)"]
+    },
+    {
+      "tag": "alimentation_grossesse",
+      "patterns": ["nourriture enceinte", "alimentation grossesse", "que manger", "aliments interdits"],
+      "responses": ["Pendant la grossesse, privilégiez :\n✅ Fruits/légumes bien lavés\n✅ Viandes bien cuites\n✅ Produits laitiers pasteurisés\n❌ Évitez : Charcuterie, fromages au lait cru, poissons crus, alcool"]
+    },
+    {
+      "tag": "urgence_signes",
+      "patterns": ["urgence", "danger", "signes alarmants", "quand consulter", "symptômes graves"],
+      "responses": ["Consultez URGENCEMMENT si :\n• Saignements abondants\n• Fortes douleurs abdominales\n• Maux de tête sévères + vision floue\n• Fièvre > 38°C\n• Diminution mouvements bébé\n📞 Contactez le 15 ou les urgences"]
+    },
+    {
+      "tag": "soins_bebe",
+      "patterns": ["soins bébé", "hygiène bébé", "bain bébé", "change bébé"],
+      "responses": ["Soins de base du bébé :\n• Bain : 1 fois/jour, eau à 37°C\n• Change : fréquent pour éviter érythème\n• Cordon ombilical : nettoyer à l'éther\n• Sommeil : sur le dos, dans son lit"]
+    },
+    {
+      "tag": "allaitement",
+      "patterns": ["allaitement", "lait maternel", "allaiter", "téter", "sein"],
+      "responses": ["Allaitement recommandé :\n• À la demande, 8-12 fois/24h\n• Durée : 10-45 min par sein\n• Signes bébé bien nourri : 6-8 couches mouillées/jour\n• Positions : ballon de rugby, madone"]
+    },
+    {
+      "tag": "suivi_grossesse",
+      "patterns": ["suivi grossesse", "consultation prénatale", "visite médicale", "trimestre"],
+      "responses": ["Suivi de grossesse recommandé :\n• 1er trimestre : 1 consultation/mois\n• 2ème trimestre : 1 consultation/mois\n• 3ème trimestre : 1 consultation/15 jours\n• 7 examens obligatoires remboursés"]
+    },
+    {
+      "tag": "remerciement",
+      "patterns": ["merci", "thanks", "c'est gentil", "super", "parfait"],
+      "responses": ["Je vous en prie ! N'hésitez pas si vous avez d'autres questions sur votre santé ou celle de bébé. Prenez soin de vous !"]
+    }
+  ]
+}

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistant Santé Maternelle et Infantile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            height: 90vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .disclaimer {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px 15px;
+            font-size: 12px;
+            color: #856404;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            white-space: pre-line;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            border: 1px solid #e0e0e0;
+            color: #333;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 5px;
+        }
+
+        .input-container {
+            display: flex;
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            gap: 10px;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 12px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #userInput:focus {
+            border-color: #667eea;
+        }
+
+        #sendBtn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        #sendBtn:hover {
+            transform: scale(1.05);
+        }
+
+        #sendBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 12px 18px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 18px;
+            width: fit-content;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .welcome-message h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .suggestions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .suggestion-btn {
+            padding: 12px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+
+        .suggestion-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .clear-btn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s;
+        }
+
+        .clear-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="clear-btn" onclick="clearChat()">Nouvelle conversation</button>
+            <h1>🤱 Assistant Santé Maternelle et Infantile</h1>
+            <p>Votre compagnon pour une grossesse et une maternité en bonne santé</p>
+        </div>
+        
+        <div class="disclaimer">
+            ⚠️ <strong>Important :</strong> Ce chatbot est à titre informatif uniquement et ne remplace pas l'avis d'un professionnel de santé. En cas d'urgence, contactez immédiatement un médecin.
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="welcome-message">
+                <h2>Bienvenue ! 👋</h2>
+                <p>Je suis ici pour vous accompagner dans votre parcours de maternité.<br>
+                Posez-moi vos questions sur la grossesse, les soins prénatals, la nutrition et les vaccinations.</p>
+                
+                <div class="suggestions">
+                    <button class="suggestion-btn" onclick="sendMessage('Je suis enceinte, que dois-je savoir ?')">Je suis enceinte</button>
+                    <button class="suggestion-btn" onclick="sendMessage('Quels sont les vaccins importants ?')">Vaccinations</button>
+                    <button class="suggestion-btn" onclick="sendMessage('Conseils nutrition pendant la grossesse')">Nutrition</button>
+                    <button class="suggestion-btn" onclick="sendMessage('Quels sont les soins postnataux ?')">Soins postnataux</button>
+                </div>
+            </div>
+            
+            <div class="typing-indicator" id="typingIndicator">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="userInput" placeholder="Posez votre question..." onkeypress="handleKeyPress(event)">
+            <button id="sendBtn" onclick="sendUserMessage()">Envoyer</button>
+        </div>
+    </div>
+
+    <script>
+        let isFirstMessage = true;
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendUserMessage();
+            }
+        }
+
+        function sendMessage(message) {
+            document.getElementById('userInput').value = message;
+            sendUserMessage();
+        }
+
+        async function sendUserMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Masquer le message de bienvenue
+            if (isFirstMessage) {
+                const welcome = document.querySelector('.welcome-message');
+                if (welcome) welcome.style.display = 'none';
+                isFirstMessage = false;
+            }
+
+            // Afficher le message de l'utilisateur
+            addMessage(message, 'user');
+            input.value = '';
+            
+            // Désactiver le bouton d'envoi
+            document.getElementById('sendBtn').disabled = true;
+            
+            // Afficher l'indicateur de saisie
+            showTypingIndicator();
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                
+                // Masquer l'indicateur de saisie
+                hideTypingIndicator();
+                
+                // Afficher la réponse du bot
+                addMessage(data.response, 'bot');
+                
+            } catch (error) {
+                hideTypingIndicator();
+                addMessage('Désolé, une erreur s\'est produite. Veuillez réessayer.', 'bot');
+                console.error('Erreur:', error);
+            }
+            
+            // Réactiver le bouton d'envoi
+            document.getElementById('sendBtn').disabled = false;
+            input.focus();
+        }
+
+        function addMessage(text, sender) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = text;
+            
+            messageDiv.appendChild(contentDiv);
+            chatContainer.appendChild(messageDiv);
+            
+            // Scroll vers le bas
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            indicator.style.display = 'flex';
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            indicator.style.display = 'none';
+        }
+
+        async function clearChat() {
+            if (confirm('Voulez-vous vraiment commencer une nouvelle conversation ?')) {
+                try {
+                    await fetch('/api/clear', { method: 'POST' });
+                    location.reload();
+                } catch (error) {
+                    console.error('Erreur lors de la suppression:', error);
+                }
+            }
+        }
+
+        // Charger l'historique au démarrage
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch('/api/historique');
+                const data = await response.json();
+                
+                if (data.conversations && data.conversations.length > 0) {
+                    const welcome = document.querySelector('.welcome-message');
+                    if (welcome) welcome.style.display = 'none';
+                    isFirstMessage = false;
+                    
+                    data.conversations.forEach(conv => {
+                        addMessage(conv.message, conv.sender);
+                    });
+                }
+            } catch (error) {
+                console.error('Erreur lors du chargement de l\'historique:', error);
+            }
+        });
+    </script>
+</body>
+</html>
